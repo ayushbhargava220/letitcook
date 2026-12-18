@@ -1,0 +1,54 @@
+# Builds letitcook from this public repo and publishes a release when you push a tag:
+#   git tag v0.1.0 && git push origin v0.1.0
+# Every release gets LetItCook.zip, its SHA-256 checksum, and a GitHub build attestation,
+# so anyone can verify the app came from this exact source:
+#   gh attestation verify LetItCook.zip -R ayushbhargava220/letitcook-app
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write      # create the release
+  id-token: write      # sign the build attestation
+  attestations: write
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build universal app (Apple Silicon + Intel)
+        run: |
+          chmod +x build.sh
+          UNIVERSAL=1 VERSION="${GITHUB_REF_NAME#v}" ./build.sh
+
+      - name: Package and checksum
+        run: |
+          cd build
+          ditto -c -k --keepParent LetItCook.app LetItCook.zip
+          shasum -a 256 LetItCook.zip > LetItCook.zip.sha256
+          cat LetItCook.zip.sha256
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v1
+        with:
+          subject-path: build/LetItCook.zip
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            build/LetItCook.zip
+            build/LetItCook.zip.sha256
+          body: |
+            Install or update:
+            ```
+            curl -fsSL https://letitcook.app/install.sh | bash
+            ```
+            Verify this build came from the public source:
+            ```
+            gh attestation verify LetItCook.zip -R ${{ github.repository }}
+            ```

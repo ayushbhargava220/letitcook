@@ -1,0 +1,77 @@
+# Generate the Xcode project with:  brew install xcodegen && xcodegen
+name: LetItCook
+options:
+  bundleIdPrefix: com.letitcook
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    # BETA (no paid Apple Developer account): ad-hoc signing, sudoers setup mode.
+    # Users open it once via System Settings › Privacy & Security › "Open Anyway".
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: ""
+    #
+    # DEVELOPER ID (after paying $99): replace the three lines above with
+    #   DEVELOPMENT_TEAM: <your 10-char Team ID>
+    #   CODE_SIGN_STYLE: Automatic
+    # and add to the LetItCook target settings below:
+    #   SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) LETITCOOK_DEVELOPER_ID"
+    # Also set HelperConfig.teamID in Shared/HelperProtocol.swift.
+    ENABLE_HARDENED_RUNTIME: YES
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+targets:
+  LetItCook:
+    type: application
+    platform: macOS
+    sources:
+      - path: App
+        excludes: ["Resources/com.letitcook.helper.plist", "Resources/letitcook-hook.sh"]
+      - path: App/Resources/letitcook-hook.sh
+        buildPhase: resources
+      - path: Shared
+      - path: App/Resources/com.letitcook.helper.plist
+        buildPhase:
+          copyFiles:
+            destination: wrapper
+            subpath: Contents/Library/LaunchDaemons
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: letitcook
+        LSUIElement: true                      # menu bar only, no Dock icon
+        LSMinimumSystemVersion: "14.0"
+        NSHumanReadableCopyright: "© 2026 letitcook"
+    entitlements:
+      path: App/LetItCook.entitlements
+      properties: {}                           # not sandboxed (needs ps + helper), hardened runtime on
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.letitcook.app
+        PRODUCT_NAME: LetItCook
+        INFOPLIST_KEY_LSUIElement: YES
+    dependencies:
+      - target: LetItCookHelper
+        embed: true
+        copy:
+          destination: executables             # -> LetItCook.app/Contents/MacOS/LetItCookHelper
+
+  LetItCookHelper:
+    type: tool
+    platform: macOS
+    sources:
+      - path: Helper
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.letitcook.helper
+        PRODUCT_NAME: LetItCookHelper
+        SKIP_INSTALL: YES
+        # Embed an Info.plist so the helper has a stable code-signing identifier
+        CREATE_INFOPLIST_SECTION_IN_BINARY: YES
+        GENERATE_INFOPLIST_FILE: YES

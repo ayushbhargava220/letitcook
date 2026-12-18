@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.letitcook.helper</string>
+    <!-- Path is relative to the app bundle; SMAppService resolves it. -->
+    <key>BundleProgram</key>
+    <string>Contents/MacOS/LetItCookHelper</string>
+    <key>MachServices</key>
+    <dict>
+        <key>com.letitcook.helper</key>
+        <true/>
+    </dict>
+    <!-- Ties the daemon to the app so System Settings shows it under letitcook. -->
+    <key>AssociatedBundleIdentifiers</key>
+    <array>
+        <string>com.letitcook.app</string>
+    </array>
+    <!-- Start at boot too, so a sleep setting left on before a crash/reboot is reset. -->
+    <key>RunAtLoad</key>
+    <true/>
+</dict>
+</plist>
