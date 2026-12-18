@@ -44,7 +44,7 @@ this with a helper that only accepts the signed letitcook app.
 Releases are built from this repo by GitHub Actions (`.github/workflows/release.yml`):
 ```bash
 shasum -a 256 LetItCook.zip          # compare with LetItCook.zip.sha256 on the release
-gh attestation verify LetItCook.zip -R ayushbhargava220/letitcook-app
+gh attestation verify LetItCook.zip -R ayushbhargava220/letitcook
 ```
 The installer (`scripts/install.sh`) refuses to install if the checksum or code signature doesn't match.
 

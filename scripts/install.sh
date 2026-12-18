@@ -13,7 +13,7 @@
 # Options:  LETITCOOK_VERSION=v0.1.0 to install a specific release.
 set -euo pipefail
 
-REPO="ayushbhargava220/letitcook-app"
+REPO="ayushbhargava220/letitcook"
 APP="LetItCook"
 DEST="/Applications/$APP.app"
 

@@ -156,7 +156,7 @@ final class CookController: ObservableObject {
 
             if old == .working, new != .working {
                 if new == .waiting {
-                    if Prefs.notifyWaiting && LicenseManager.shared.isPro {
+                    if Prefs.notifyWaiting {
                         Notifier.send(title: "\(name) needs your input", body: agent?.detail ?? "", id: id + ":waiting")
                     }
                 } else if Prefs.notifyDone {

@@ -57,5 +57,5 @@ enum SafetyChecks {
         "\(NSUserName()) ALL=(root) NOPASSWD: /usr/bin/pmset -a disablesleep 0, /usr/bin/pmset -a disablesleep 1"
     }
 
-    static let sourceURL = URL(string: "https://github.com/ayushbhargava220/letitcook-app")!
+    static let sourceURL = URL(string: "https://github.com/ayushbhargava220/letitcook")!
 }

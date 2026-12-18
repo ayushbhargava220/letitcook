@@ -14,8 +14,6 @@ struct SettingsView: View {
                 .tabItem { Label("Safety", systemImage: "shield.lefthalf.filled") }
             AgentsTab()
                 .tabItem { Label("Agents", systemImage: "terminal") }
-            ProTab()
-                .tabItem { Label("Pro", systemImage: "star") }
             Form { SecuritySection() }
                 .formStyle(.grouped)
                 .tabItem { Label("Privacy", systemImage: "lock.shield") }
@@ -51,13 +49,7 @@ private struct GeneralTab: View {
             }
             Section("Notifications") {
                 Toggle("When an agent finishes", isOn: $notifyDone)
-                Toggle(isOn: $notifyWaiting) {
-                    HStack(spacing: 6) {
-                        Text("When an agent needs my input")
-                        if !licenses.isPro { ProBadge() }
-                    }
-                }
-                .disabled(!licenses.isPro)
+                Toggle("When an agent needs my input", isOn: $notifyWaiting)
                 Button("Open Notification settings…") { SafetyChecks.openNotificationSettings() }
             }
             Section {

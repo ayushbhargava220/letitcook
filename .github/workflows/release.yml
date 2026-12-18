@@ -2,7 +2,7 @@
 #   git tag v0.1.0 && git push origin v0.1.0
 # Every release gets LetItCook.zip, its SHA-256 checksum, and a GitHub build attestation,
 # so anyone can verify the app came from this exact source:
-#   gh attestation verify LetItCook.zip -R ayushbhargava220/letitcook-app
+#   gh attestation verify LetItCook.zip -R ayushbhargava220/letitcook
 name: Release
 
 on:
