@@ -14,6 +14,8 @@ struct SettingsView: View {
                 .tabItem { Label("Safety", systemImage: "shield.lefthalf.filled") }
             AgentsTab()
                 .tabItem { Label("Agents", systemImage: "terminal") }
+            PhoneTab()
+                .tabItem { Label("Phone", systemImage: "iphone") }
             Form { SecuritySection() }
                 .formStyle(.grouped)
                 .tabItem { Label("Privacy", systemImage: "lock.shield") }
@@ -31,6 +33,7 @@ private struct GeneralTab: View {
     @AppStorage(Prefs.Key.enabled) private var enabled = true
     @AppStorage(Prefs.Key.notifyDone) private var notifyDone = true
     @AppStorage(Prefs.Key.notifyWaiting) private var notifyWaiting = true
+    @AppStorage(Prefs.Key.notifyStuck) private var notifyStuck = true
     @AppStorage(Prefs.Key.autoCheckUpdates) private var autoCheckUpdates = true
     @ObservedObject private var updates = UpdateChecker.shared
     @ObservedObject private var licenses = LicenseManager.shared
@@ -52,6 +55,7 @@ private struct GeneralTab: View {
             Section("Notifications") {
                 Toggle("When an agent finishes", isOn: $notifyDone)
                 Toggle("When an agent needs my input", isOn: $notifyWaiting)
+                Toggle("When an agent seems stuck (quiet for 30 min)", isOn: $notifyStuck)
                 Button("Open Notification settings…") { SafetyChecks.openNotificationSettings() }
             }
             Section {
@@ -140,6 +144,7 @@ private struct SafetyTab: View {
 private struct AgentsTab: View {
     @AppStorage(Prefs.Key.watchCodex) private var watchCodex = true
     @AppStorage(Prefs.Key.watchCursor) private var watchCursor = true
+    @AppStorage(Prefs.Key.cooldownMinutes) private var cooldownMinutes = 5
     @State private var hooksInstalled = HookInstaller.isInstalled
     @State private var message: String?
 
@@ -175,6 +180,19 @@ private struct AgentsTab: View {
                 Text("An agent counts as working while it has used CPU in the last 5 minutes, so waiting on the model doesn't end a session early.")
                     .font(.caption).foregroundStyle(.secondary)
             }
+            Section {
+                Picker(selection: $cooldownMinutes) {
+                    Text("Off").tag(0)
+                    Text("2 min").tag(2)
+                    Text("5 min").tag(5)
+                    Text("15 min").tag(15)
+                } label: {
+                    settingLabel("Stay awake after an agent finishes",
+                                 "So a quick follow-up prompt doesn't land on a sleeping Mac. Only while the lid is open.")
+                }
+            } header: {
+                Text("After a task")
+            }
             if let message { Text(message).font(.caption).foregroundStyle(.red) }
         }
         .formStyle(.grouped)
@@ -183,6 +201,97 @@ private struct AgentsTab: View {
     private func run(_ action: () throws -> Void) {
         do { try action(); message = nil } catch { message = error.localizedDescription }
         hooksInstalled = HookInstaller.isInstalled
+    }
+}
+
+// MARK: - Phone
+
+@MainActor
+private struct PhoneTab: View {
+    @AppStorage(Prefs.Key.phoneEnabled) private var phoneEnabled = false
+    @AppStorage(Prefs.Key.phoneIncludeFolder) private var includeFolder = false
+    @AppStorage(Prefs.Key.ntfyServer) private var server = PhoneNotifier.defaultServer
+    @ObservedObject private var phone = PhoneNotifier.shared
+    @State private var topic = PhoneNotifier.ensureTopic()
+    @State private var copied = false
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle(isOn: $phoneEnabled) {
+                    settingLabel("Send alerts to my phone",
+                                 "Get a buzz when an agent finishes, needs you, seems stuck, or a safety limit stops it. Uses ntfy, a free open-source app. No account needed.")
+                }
+            }
+            if phoneEnabled {
+                Section("1. Install ntfy on your phone") {
+                    Text("Search for \"ntfy\" in the App Store or Google Play. It's free.")
+                        .font(.callout)
+                    Link("Setup help", destination: PhoneNotifier.setupGuide)
+                }
+                Section("2. Subscribe to your private channel") {
+                    HStack(alignment: .top, spacing: 16) {
+                        if let qr = PhoneNotifier.qrImage(for: PhoneNotifier.subscribeURL(topic: topic).absoluteString) {
+                            Image(nsImage: qr)
+                                .interpolation(.none)
+                                .resizable()
+                                .frame(width: 120, height: 120)
+                                .padding(6)
+                                .background(Color.white, in: RoundedRectangle(cornerRadius: 8))
+                        }
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("In ntfy, tap + and enter this topic name. Or scan the code with your phone's camera.")
+                                .font(.caption).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text(topic)
+                                .font(.system(.body, design: .monospaced))
+                                .textSelection(.enabled)
+                            HStack {
+                                Button(copied ? "Copied" : "Copy topic") {
+                                    NSPasteboard.general.clearContents()
+                                    NSPasteboard.general.setString(topic, forType: .string)
+                                    copied = true
+                                }
+                                Button("New topic") {
+                                    topic = PhoneNotifier.resetTopic()
+                                    copied = false
+                                }
+                                .help("Makes a new private topic. You'll need to subscribe to it again on your phone.")
+                            }
+                        }
+                    }
+                    Text("Keep the topic private: anyone who knows it could read these alerts.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                Section("3. Test it") {
+                    HStack {
+                        Button(phone.sending ? "Sending…" : "Send a test alert") {
+                            Task { await phone.sendTest() }
+                        }
+                        .disabled(phone.sending)
+                        if let result = phone.lastResult {
+                            Text(result).font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                Section {
+                    Toggle(isOn: $includeFolder) {
+                        settingLabel("Include the project folder",
+                                     "Off by default, so your folder names never leave your Mac.")
+                    }
+                    LabeledContent("Server") {
+                        TextField("", text: $server, prompt: Text(PhoneNotifier.defaultServer))
+                            .multilineTextAlignment(.trailing)
+                    }
+                } header: {
+                    Text("Privacy")
+                } footer: {
+                    Text("Phone alerts only say which agent, how long it ran, battery used and why it stopped. Never your code, prompts or files. Run your own ntfy server if you prefer.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        }
+        .formStyle(.grouped)
     }
 }
 

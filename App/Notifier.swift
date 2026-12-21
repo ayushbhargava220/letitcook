@@ -1,7 +1,7 @@
 import Foundation
 import UserNotifications
 
-/// Local macOS notifications. (Phone push is planned for v2.)
+/// Local macOS notifications. Phone alerts go through `Alerts` / `PhoneNotifier`.
 enum Notifier {
     static func requestPermission() {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }

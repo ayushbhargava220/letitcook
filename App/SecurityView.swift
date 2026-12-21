@@ -15,7 +15,7 @@ struct SecuritySection: View {
 
     var body: some View {
         Section("Privacy & Security") {
-            Text("Everything letitcook changed on this Mac. No accounts, no analytics. Its only network request is a daily update check with GitHub, which you can turn off in General.")
+            Text("Everything letitcook changed on this Mac. No accounts, no analytics. It only goes online for a daily update check (General) and, if you turn them on, phone alerts (Phone). Both are optional.")
                 .font(.caption).foregroundStyle(.secondary)
 
             component(

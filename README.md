@@ -81,11 +81,13 @@ open LetItCook.xcodeproj
 
 Switching to Developer ID: see the comments at the top of `project.yml`.
 
-### Pro licence
+### Phone alerts (optional)
 
-Settings › **Pro**: paste the `LIC-…` key from the purchase email. It's verified offline with the
-public key (Ed25519), stored on this Mac, and unlocks "agent needs your input" alerts
-(phone notifications come in v0.2).
+Settings › **Phone**: turn on, install the free [ntfy](https://ntfy.sh) app, subscribe to the
+private topic shown (or scan the QR code), and send a test. Alerts are sent when an agent
+finishes (with run time and battery used), needs your input, has been quiet for 30 minutes,
+or a safety limit stops it. They never contain code, prompts or files, and the project folder
+only if you turn that on. You can point it at your own ntfy server.
 
 ## Test checklist (do these on a real MacBook)
 
@@ -99,9 +101,11 @@ public key (Ed25519), stored on this Mac, and unlocks "agent needs your input" a
 6. **Quit:** while holding, Quit from the menu → `SleepDisabled` is `0` immediately.
 7. **Reboot:** after a reboot, `SleepDisabled` is `0`.
 8. **Battery cutoff:** set the cutoff above your current battery level → it stops and notifies.
-9. **Licence:** paste a key from a test purchase → Settings shows "Pro"; a key with one character
-   changed is rejected.
-10. **Signatures (Developer ID builds):** `codesign -dv --verbose=2 /Applications/LetItCook.app/Contents/MacOS/LetItCookHelper`
+9. **Cool-down:** with the lid open, when Claude finishes the menu shows *Done · staying awake
+   briefly* for the cool-down time, then `SleepDisabled` goes back to `0`. Closing the lid ends it at once.
+10. **Phone:** Settings › Phone › Send a test alert arrives in the ntfy app; a finished task sends
+   "claude finished" with run time and battery.
+11. **Signatures (Developer ID builds):** `codesign -dv --verbose=2 /Applications/LetItCook.app/Contents/MacOS/LetItCookHelper`
    shows `Identifier=com.letitcook.helper` and your Team ID.
 
 Debug logs: `log stream --predicate 'process == "LetItCookHelper" OR process == "LetItCook"'`
@@ -122,5 +126,6 @@ Not on the Mac App Store: its sandbox doesn't allow changing system sleep settin
 
 ## Roadmap
 
-- v0.2: phone notifications (ntfy / Pushover), Pro licence keys, Sparkle auto-update
-- v0.3: Homebrew cask, menu bar animation, per-project rules
+- v0.2: update notice in the app, Homebrew uninstall fix
+- v0.3: phone alerts (ntfy), cool-down after a task, session summary, "seems stuck" alert
+- Next: more agents (Gemini CLI, OpenCode, Aider, Copilot CLI), a `letitcook` command-line tool

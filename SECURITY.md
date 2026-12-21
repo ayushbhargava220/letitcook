@@ -28,7 +28,7 @@ sudo -n -l /usr/bin/pmset -a hibernatemode 0  # refused
 ## What it never does
 
 - Read your code, prompts, terminal output, files or API keys
-- Send anything about you or your Mac over the network (no accounts, analytics or telemetry). Its only request is a once-a-day check of the latest GitHub release, which you can turn off in Settings › General
+- Send anything about you or your Mac over the network (no accounts, analytics or telemetry). Its only requests are a once-a-day check of the latest GitHub release (Settings › General) and, only if you turn them on, short status alerts to your ntfy phone topic (Settings › Phone). Phone alerts contain the agent name, duration, battery and stop reason, never code, prompts or files
 - Keep your Mac awake when no agent is working, below your battery limit, when the Mac is hot, or past your time limit
 - Stop your Mac from locking: the display turns off when the lid closes
 

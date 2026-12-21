@@ -88,6 +88,7 @@ struct MenuView: View {
     private var headerSubtitle: String {
         if !enabled { return "Off" }
         if helper.installState != .ready { return "Setup needed" }
+        if cook.coolingDown { return "Done" }
         return cook.holding ? "Cooking" : "Watching for agents"
     }
 
@@ -122,7 +123,9 @@ struct MenuView: View {
                         .monospacedDigit()
                         .contentTransition(.numericText())
                 }
-                Text("Close the lid any time. Your Mac sleeps when the agent finishes.")
+                Text(cook.coolingDown
+                     ? "Staying awake \(Prefs.cooldownMinutes) min for a follow-up. Close the lid to sleep now."
+                     : "Close the lid any time. Your Mac sleeps when the agent finishes.")
                     .font(.system(size: 11)).foregroundStyle(.secondary)
             } else {
                 Text(statusDetail)
@@ -333,6 +336,7 @@ struct MenuView: View {
     private var statusTitle: String {
         if !enabled { return "Off" }
         if cook.stopReason != nil { return "Stopped for safety" }
+        if cook.coolingDown { return "Done · staying awake briefly" }
         if cook.holding { return "Keeping your Mac awake" }
         if cook.isWorking, Prefs.chargerOnly, !cook.system.onAC { return "Waiting for charger" }
         return "Idle"

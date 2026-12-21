@@ -16,6 +16,12 @@ enum Prefs {
         static let autoCheckUpdates = "autoCheckUpdates"
         static let lastUpdateCheck = "lastUpdateCheck"
         static let lastNotifiedUpdate = "lastNotifiedUpdate"
+        static let cooldownMinutes = "cooldownMinutes"
+        static let notifyStuck = "notifyStuck"
+        static let phoneEnabled = "phoneEnabled"
+        static let phoneIncludeFolder = "phoneIncludeFolder"
+        static let ntfyServer = "ntfyServer"
+        static let ntfyTopic = "ntfyTopic"
     }
 
     static func registerDefaults() {
@@ -31,6 +37,11 @@ enum Prefs {
             Key.watchCodex: true,
             Key.watchCursor: true,
             Key.autoCheckUpdates: true,
+            Key.cooldownMinutes: 5,
+            Key.notifyStuck: true,
+            Key.phoneEnabled: false,
+            Key.phoneIncludeFolder: false,
+            Key.ntfyServer: "https://ntfy.sh",
         ])
     }
 
@@ -46,4 +57,8 @@ enum Prefs {
     static var watchCodex: Bool { d.bool(forKey: Key.watchCodex) }
     static var watchCursor: Bool { d.bool(forKey: Key.watchCursor) }
     static var autoCheckUpdates: Bool { d.bool(forKey: Key.autoCheckUpdates) }
+    static var cooldownMinutes: Int { d.integer(forKey: Key.cooldownMinutes) }
+    static var notifyStuck: Bool { d.bool(forKey: Key.notifyStuck) }
+    static var phoneEnabled: Bool { d.bool(forKey: Key.phoneEnabled) }
+    static var phoneIncludeFolder: Bool { d.bool(forKey: Key.phoneIncludeFolder) }
 }
