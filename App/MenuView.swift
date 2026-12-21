@@ -6,6 +6,7 @@ struct MenuView: View {
     @EnvironmentObject var cook: CookController
     @EnvironmentObject var helper: HelperClient
     @ObservedObject private var log = ActivityLog.shared
+    @ObservedObject private var updates = UpdateChecker.shared
     @AppStorage(Prefs.Key.enabled) private var enabled = true
     @Environment(\.openSettings) private var openSettings
     @State private var hooksInstalled = HookInstaller.isInstalled
@@ -55,8 +56,25 @@ struct MenuView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text("letitcook").font(.system(size: 14, weight: .semibold))
                 Text(headerSubtitle).font(.system(size: 11)).foregroundStyle(.secondary)
+                    .lineLimit(1)
             }
             Spacer()
+            if let update = updates.available {
+                Button { updates.openDownload() } label: {
+                    Label("Update", systemImage: "arrow.down.circle.fill")
+                        .font(.system(size: 11, weight: .semibold))
+                        .lineLimit(1)
+                        .fixedSize()
+                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .foregroundStyle(.white)
+                        .background(accent, in: Capsule())
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .help(UpdateChecker.installedWithHomebrew
+                      ? "letitcook \(update.version) is out. Run: brew upgrade --cask letitcook"
+                      : "letitcook \(update.version) is out. Click to download it.")
+            }
             Toggle("", isOn: $enabled)
                 .toggleStyle(.switch)
                 .controlSize(.small)

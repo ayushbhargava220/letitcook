@@ -28,7 +28,7 @@ sudo -n -l /usr/bin/pmset -a hibernatemode 0  # refused
 ## What it never does
 
 - Read your code, prompts, terminal output, files or API keys
-- Send anything over the network (no accounts, analytics or telemetry; licence keys are checked offline)
+- Send anything about you or your Mac over the network (no accounts, analytics or telemetry). Its only request is a once-a-day check of the latest GitHub release, which you can turn off in Settings › General
 - Keep your Mac awake when no agent is working, below your battery limit, when the Mac is hot, or past your time limit
 - Stop your Mac from locking: the display turns off when the lid closes
 

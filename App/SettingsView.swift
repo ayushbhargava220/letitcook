@@ -31,6 +31,8 @@ private struct GeneralTab: View {
     @AppStorage(Prefs.Key.enabled) private var enabled = true
     @AppStorage(Prefs.Key.notifyDone) private var notifyDone = true
     @AppStorage(Prefs.Key.notifyWaiting) private var notifyWaiting = true
+    @AppStorage(Prefs.Key.autoCheckUpdates) private var autoCheckUpdates = true
+    @ObservedObject private var updates = UpdateChecker.shared
     @ObservedObject private var licenses = LicenseManager.shared
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var message: String?
@@ -51,6 +53,32 @@ private struct GeneralTab: View {
                 Toggle("When an agent finishes", isOn: $notifyDone)
                 Toggle("When an agent needs my input", isOn: $notifyWaiting)
                 Button("Open Notification settings…") { SafetyChecks.openNotificationSettings() }
+            }
+            Section {
+                Toggle(isOn: $autoCheckUpdates) {
+                    settingLabel("Check for updates automatically",
+                                 "Once a day letitcook asks GitHub if a newer version is out. Nothing about you or your Mac is sent.")
+                }
+                HStack {
+                    Button(updates.checking ? "Checking…" : "Check now") {
+                        Task { await updates.check(userInitiated: true) }
+                    }
+                    .disabled(updates.checking)
+                    if let update = updates.available {
+                        Button("Download \(update.version)") { updates.openDownload() }
+                            .buttonStyle(.borderedProminent)
+                    }
+                    Spacer()
+                    if let last = updates.lastChecked {
+                        Text("Last checked \(last.formatted(.relative(presentation: .named)))")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                if let message = updates.message {
+                    Text(message).font(.caption).foregroundStyle(.secondary)
+                }
+            } header: {
+                Text("Updates")
             }
             Section {
                 Button("Open setup guide…") { OnboardingWindow.show(helper: helper) }

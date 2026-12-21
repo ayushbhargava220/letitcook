@@ -7,7 +7,7 @@ cd "$(dirname "$0")"
 
 APP_NAME="LetItCook"
 BUNDLE_ID="com.letitcook.app"
-VERSION="${VERSION:-0.1.0}"
+VERSION="${VERSION:-0.2.0}"
 MIN_MACOS="14.0"
 ARCH="$(uname -m)"                      # arm64 (Apple Silicon) or x86_64 (Intel)
 OUT="build"

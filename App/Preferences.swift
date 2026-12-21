@@ -13,6 +13,9 @@ enum Prefs {
         static let displayOffOnClose = "displayOffOnClose"
         static let watchCodex = "watchCodex"
         static let watchCursor = "watchCursor"
+        static let autoCheckUpdates = "autoCheckUpdates"
+        static let lastUpdateCheck = "lastUpdateCheck"
+        static let lastNotifiedUpdate = "lastNotifiedUpdate"
     }
 
     static func registerDefaults() {
@@ -27,6 +30,7 @@ enum Prefs {
             Key.displayOffOnClose: true,
             Key.watchCodex: true,
             Key.watchCursor: true,
+            Key.autoCheckUpdates: true,
         ])
     }
 
@@ -41,4 +45,5 @@ enum Prefs {
     static var displayOffOnClose: Bool { d.bool(forKey: Key.displayOffOnClose) }
     static var watchCodex: Bool { d.bool(forKey: Key.watchCodex) }
     static var watchCursor: Bool { d.bool(forKey: Key.watchCursor) }
+    static var autoCheckUpdates: Bool { d.bool(forKey: Key.autoCheckUpdates) }
 }

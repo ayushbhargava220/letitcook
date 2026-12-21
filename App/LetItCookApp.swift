@@ -42,6 +42,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         cook.start()
+        UpdateChecker.shared.start()
         OnboardingWindow.showIfNeeded(helper: cook.helper)
     }
 
